@@ -560,7 +560,6 @@
     .h-slot {
       font-size: 12px;
       color: var(--text-sub);
-      word-break: break-all;
     }
     .h-right { text-align: right; cursor: pointer; flex-shrink: 0; }
     .h-time { font-size: 13px; color: var(--text-sub); margin-bottom: 4px; }
@@ -2116,7 +2115,6 @@
           <div style="min-width:0; flex:1;">
             <div class="h-date" style="font-size:14px;">${act.icon || '✨'} ${esc(act.name)}</div>
             <div class="h-slot">上限 ${act.annualLimit} 次 · 回饋 NT$${act.rewardAmount || 0} · ${pad(act.hour ?? 10)}:${pad(act.minute ?? 0)}</div>
-            <div class="h-slot" style="color:var(--primary); margin-top:2px;">${esc(act.url || JCB_2027_URL)}</div>
           </div>
           <div class="row-btns">
             <button class="pill-action-btn" style="padding:5px 10px; font-size:12px;" onclick="openActivityModal('${act.id}')">編輯</button>
