@@ -51,7 +51,7 @@
       position: sticky;
       top: 0;
       z-index: 25;
-      background: rgba(242, 244, 247, 0.92);
+      background: rgba(242, 244, 247, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       padding: 12px 16px 10px;
@@ -114,13 +114,29 @@
       border-color: var(--primary);
     }
 
-    /* Activity Tabs */
+    /* Activity Tabs Wrapper + Right Fade Hint */
+    .tabs-wrap {
+      position: relative;
+      margin-top: 8px;
+    }
+    .tabs-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 4px;
+      width: 36px;
+      pointer-events: none;
+      background: linear-gradient(to right, rgba(242, 244, 247, 0), rgba(242, 244, 247, 0.96));
+    }
+
     .tabs-scroll {
       display: flex;
       overflow-x: auto;
       gap: 8px;
-      padding: 12px 16px 4px;
+      padding: 4px 42px 6px 2px;
       scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
     .tabs-scroll::-webkit-scrollbar { display: none; }
 
@@ -230,11 +246,19 @@
     }
     .arrow-btn:disabled { opacity: 0.3; cursor: default; }
 
+    /* 12 Rich Card Themes */
     .bg-green { background: linear-gradient(135deg, #4ade80, #16a34a); }
     .bg-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
     .bg-slate { background: linear-gradient(135deg, #475569, #0f172a); }
     .bg-purple { background: linear-gradient(135deg, #a855f7, #6d28d9); }
     .bg-amber { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .bg-rose { background: linear-gradient(135deg, #fb7185, #be123c); }
+    .bg-teal { background: linear-gradient(135deg, #2dd4bf, #0f766e); }
+    .bg-indigo { background: linear-gradient(135deg, #818cf8, #3730a3); }
+    .bg-coral { background: linear-gradient(135deg, #fb923c, #c2410c); }
+    .bg-crimson { background: linear-gradient(135deg, #f87171, #991b1b); }
+    .bg-mint { background: linear-gradient(135deg, #34d399, #047857); }
+    .bg-ocean { background: linear-gradient(135deg, #38bdf8, #0369a1); }
 
     .cc-top {
       display: flex;
@@ -526,14 +550,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       padding: 14px 0;
       border-bottom: 1px solid #f3f4f6;
     }
     .history-item:last-child { border-bottom: none; padding-bottom: 4px; }
     .history-item:first-child { padding-top: 4px; }
     .h-date { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
-    .h-slot { font-size: 12px; color: var(--text-sub); }
-    .h-right { text-align: right; cursor: pointer; }
+    .h-slot {
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+    .h-right { text-align: right; cursor: pointer; flex-shrink: 0; }
     .h-time { font-size: 13px; color: var(--text-sub); margin-bottom: 4px; }
     .h-status {
       font-size: 13px;
@@ -544,6 +573,7 @@
     }
     .h-status.done { color: var(--green-dark); }
     .h-status.todo { color: var(--text-sub); }
+    .row-btns { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     /* Floating Pill Bottom Nav */
     .floating-nav-wrap {
@@ -689,15 +719,25 @@
     }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .color-picker { display: flex; gap: 10px; }
+    .color-picker {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      justify-items: center;
+    }
     .color-dot {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       cursor: pointer;
       border: 3px solid transparent;
+      transition: transform 0.12s;
     }
-    .color-dot.selected { border-color: #111827; }
+    .color-dot:active { transform: scale(0.92); }
+    .color-dot.selected {
+      border-color: #111827;
+      box-shadow: 0 0 0 2px #fff inset;
+    }
 
     .btn-secondary {
       width: 100%;
@@ -763,13 +803,15 @@
 
     <!-- ==================== VIEW 2: CARD DETAIL ==================== -->
     <div id="view-card-detail" class="hidden">
-      <div class="top-bar" style="padding-bottom: 4px;">
+      <div class="top-bar" style="padding-bottom: 6px;">
         <div class="top-row">
           <button class="nav-circle-btn" onclick="goBackHome()">‹</button>
           <h1 id="detailHeaderTitle" class="top-title">卡片名稱</h1>
           <button class="pill-action-btn" onclick="openCardModal(currentCardId)">編輯卡片</button>
         </div>
-        <div id="detailActivityTabs" class="tabs-scroll" style="padding-left:0; padding-right:0;"></div>
+        <div class="tabs-wrap">
+          <div id="detailActivityTabs" class="tabs-scroll"></div>
+        </div>
       </div>
 
       <div class="content">
@@ -818,12 +860,14 @@
 
     <!-- ==================== VIEW 3: OVERVIEW & REWARDS ==================== -->
     <div id="view-overview" class="hidden">
-      <div class="top-bar">
+      <div class="top-bar" style="padding-bottom: 6px;">
         <div class="top-row">
           <h1 class="top-title">2027 回饋總覽</h1>
           <button class="pill-action-btn" onclick="exportICS()">📅 匯出 .ics</button>
         </div>
-        <div id="overviewActivityTabs" class="tabs-scroll" style="padding-left:0; padding-right:0;"></div>
+        <div class="tabs-wrap">
+          <div id="overviewActivityTabs" class="tabs-scroll"></div>
+        </div>
       </div>
       <div class="content">
         <div class="reward-hero">
@@ -857,7 +901,7 @@
         <div class="white-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <strong style="font-size:15px;">2027 活動管理</strong>
-            <button class="pill-action-btn" style="padding:5px 12px; font-size:13px;" onclick="openActivityModal()">＋ 自訂活動</button>
+            <button class="pill-action-btn" style="padding:5px 12px; font-size:13px;" onclick="openActivityModal()">＋ 新增活動</button>
           </div>
           <div id="settingsActivityList"></div>
         </div>
@@ -901,7 +945,6 @@
       </div>
       <input type="hidden" id="editCardId" />
 
-      <!-- Quick Preset Picker (only shown when adding new card) -->
       <div id="presetPickerSection" class="preset-box">
         <div style="font-size:13px; font-weight:700; margin-bottom:6px;">⚡ 快速套用 JCB 信用卡（共 34 張）</div>
         <input type="text" id="presetSearchInput" class="form-input" style="padding:8px 10px; font-size:13px;"
@@ -928,7 +971,6 @@
         </div>
       </div>
 
-      <!-- EasyCard Toggle -->
       <div class="form-group">
         <div class="switch-row" style="background:#f9fafb; padding:12px; border-radius:12px;">
           <div>
@@ -943,13 +985,20 @@
       </div>
 
       <div class="form-group">
-        <label>卡面色系</label>
+        <label>卡面色系（12 色可選）</label>
         <div class="color-picker" id="colorPicker">
-          <div class="color-dot bg-green selected" data-color="bg-green" onclick="pickColor('bg-green')"></div>
-          <div class="color-dot bg-blue" data-color="bg-blue" onclick="pickColor('bg-blue')"></div>
-          <div class="color-dot bg-slate" data-color="bg-slate" onclick="pickColor('bg-slate')"></div>
-          <div class="color-dot bg-purple" data-color="bg-purple" onclick="pickColor('bg-purple')"></div>
-          <div class="color-dot bg-amber" data-color="bg-amber" onclick="pickColor('bg-amber')"></div>
+          <div class="color-dot bg-green selected" title="翠綠" data-color="bg-green" onclick="pickColor('bg-green')"></div>
+          <div class="color-dot bg-blue" title="寶藍" data-color="bg-blue" onclick="pickColor('bg-blue')"></div>
+          <div class="color-dot bg-slate" title="曜石黑" data-color="bg-slate" onclick="pickColor('bg-slate')"></div>
+          <div class="color-dot bg-purple" title="紫晶" data-color="bg-purple" onclick="pickColor('bg-purple')"></div>
+          <div class="color-dot bg-amber" title="琥珀金" data-color="bg-amber" onclick="pickColor('bg-amber')"></div>
+          <div class="color-dot bg-rose" title="玫瑰紅" data-color="bg-rose" onclick="pickColor('bg-rose')"></div>
+          <div class="color-dot bg-teal" title="青瓷綠" data-color="bg-teal" onclick="pickColor('bg-teal')"></div>
+          <div class="color-dot bg-indigo" title="靛藍" data-color="bg-indigo" onclick="pickColor('bg-indigo')"></div>
+          <div class="color-dot bg-coral" title="珊瑚橘" data-color="bg-coral" onclick="pickColor('bg-coral')"></div>
+          <div class="color-dot bg-crimson" title="酒紅" data-color="bg-crimson" onclick="pickColor('bg-crimson')"></div>
+          <div class="color-dot bg-mint" title="薄荷綠" data-color="bg-mint" onclick="pickColor('bg-mint')"></div>
+          <div class="color-dot bg-ocean" title="深海藍" data-color="bg-ocean" onclick="pickColor('bg-ocean')"></div>
         </div>
       </div>
       <button id="deleteCardBtn" class="btn-danger-outline hidden" style="margin-top:8px;" onclick="deleteCurrentCard()">刪除此卡片</button>
@@ -991,26 +1040,42 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: ADD CUSTOM ACTIVITY ==================== -->
+  <!-- ==================== MODAL: ADD / EDIT ACTIVITY ==================== -->
   <div id="activityModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeActivityModal()">
     <div class="modal-sheet">
       <div class="modal-header">
         <button class="text-btn" onclick="closeActivityModal()">取消</button>
-        <h3 class="modal-title">新增自訂活動</h3>
-        <button class="text-btn primary" onclick="saveCustomActivity()">儲存</button>
+        <h3 id="activityModalTitle" class="modal-title">新增自訂活動</h3>
+        <button class="text-btn primary" onclick="saveActivity()">儲存</button>
       </div>
-      <div class="form-group">
-        <label>活動名稱</label>
-        <input type="text" id="actName" class="form-input" placeholder="例：LINE GO TAXI、星宇航空折抵" />
+      <input type="hidden" id="editActivityId" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>圖示</label>
+          <input type="text" id="actIcon" class="form-input" value="✨" maxlength="4" />
+        </div>
+        <div class="form-group">
+          <label>活動名稱</label>
+          <input type="text" id="actName" class="form-input" placeholder="例：食在日系、LINE GO" />
+        </div>
       </div>
+
       <div class="form-group">
         <label>活動簡述</label>
-        <input type="text" id="actDesc" class="form-input" placeholder="例：每月消費滿額享折扣" />
+        <input type="text" id="actDesc" class="form-input" placeholder="例：單筆滿 NT$500 折 NT$50" />
       </div>
+
+      <div class="form-group">
+        <label>活動登錄網址（可隨時修改）</label>
+        <input type="url" id="actUrl" class="form-input" value="https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/" />
+      </div>
+
       <div class="form-group">
         <label>達標開關文字（仿悠遊卡模式）</label>
-        <input type="text" id="actTaskLabel" class="form-input" placeholder="例：本月已完成消費／核銷" value="本月已完成消費／核銷" />
+        <input type="text" id="actTaskLabel" class="form-input" placeholder="例：本月已自動加值 NT$500 以上" value="本月已完成消費／核銷" />
       </div>
+
       <div class="form-row">
         <div class="form-group">
           <label>每卡年度上限次數</label>
@@ -1021,14 +1086,19 @@
           <input type="number" id="actReward" class="form-input" value="50" min="0" step="10" />
         </div>
       </div>
+
       <div class="form-row">
+        <div class="form-group">
+          <label>預設梯次日</label>
+          <select id="actDay" class="form-select">
+            <option value="1">每月 1 日</option>
+            <option value="11">每月 11 日</option>
+            <option value="21">每月 21 日</option>
+          </select>
+        </div>
         <div class="form-group">
           <label>開放時間</label>
           <input type="time" id="actTime" class="form-input" value="10:00" />
-        </div>
-        <div class="form-group">
-          <label>活動登錄網址</label>
-          <input type="url" id="actUrl" class="form-input" value="https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/" />
         </div>
       </div>
     </div>
@@ -1037,57 +1107,43 @@
   <script>
     const TARGET_YEAR = 2027;
     const JCB_2027_URL = 'https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/';
-    const STORAGE_KEY = 'jcb_2027_card_first_v4';
+    const STORAGE_KEY = 'jcb_2027_card_first_v6';
 
-    // 完整 JCB 信用卡預設清單（共 34 張）
     const PRESET_CARDS = [
       { bank: '台新國際商業銀行', alias: '台新', name: '台新 Richart 卡（JCB 悠遊）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
       { bank: '中國信託商業銀行', alias: '中信', name: '中信 LINE Pay 信用卡（JCB 極緻）', tier: 'JCB 極緻卡', hasEasyCard: false, color: 'bg-slate' },
-
       { bank: '遠東國際商業銀行', alias: '遠銀', name: '遠銀快樂信用卡（悠遊）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
-      { bank: '遠東國際商業銀行', alias: '遠銀', name: '遠銀 C\'est Moi 旅遊悠遊卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-
+      { bank: '遠東國際商業銀行', alias: '遠銀', name: '遠銀 C\'est Moi 旅遊悠遊卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-ocean' },
       { bank: '永豐商業銀行', alias: '永豐', name: '永豐保倍卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
       { bank: '永豐商業銀行', alias: '永豐', name: '永豐鈦豐卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
-      { bank: '永豐商業銀行', alias: '永豐', name: '永豐三井 Outlet 聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
-
-      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 J 卡（日本娃娃版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 J 卡（達摩版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 JU 卡（原民男版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-
+      { bank: '永豐商業銀行', alias: '永豐', name: '永豐三井 Outlet 聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-coral' },
+      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 J 卡（日本娃娃版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-rose' },
+      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 J 卡（達摩版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-crimson' },
+      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 JU 卡（原民男版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-indigo' },
       { bank: '中國信託商業銀行', alias: '中信', name: '中信漢神聯名卡（洲際版）', tier: 'JCB 極緻／晶緻卡', hasEasyCard: true, color: 'bg-purple' },
-      { bank: '中國信託商業銀行', alias: '中信', name: '中信 ANA 聯名卡（需年費）', tier: 'JCB 極緻／晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-      { bank: '中國信託商業銀行', alias: '中信', name: '中信 LaLaport 卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信 ANA 聯名卡（需年費）', tier: 'JCB 極緻／晶緻卡', hasEasyCard: true, color: 'bg-ocean' },
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信 LaLaport 卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-teal' },
       { bank: '中國信託商業銀行', alias: '中信', name: '中信秀泰聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
-      { bank: '中國信託商業銀行', alias: '中信', name: '中信勤美天地聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
-
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信勤美天地聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-mint' },
       { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦吉鶴悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
       { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦全國加油聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
       { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦微風悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
-
       { bank: '國泰世華商業銀行', alias: '國泰', name: '國泰世華 CUBE 卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
-
       { bank: '第一商業銀行', alias: '一銀', name: '一銀悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
-      { bank: '第一商業銀行', alias: '一銀', name: '一銀環貫綠佳利聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
-
-      { bank: '新光商業銀行', alias: '新光', name: '新光悠遊聯名晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
-
+      { bank: '第一商業銀行', alias: '一銀', name: '一銀環貫綠佳利聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-mint' },
+      { bank: '新光商業銀行', alias: '新光', name: '新光悠遊聯名晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-coral' },
       { bank: '玉山商業銀行', alias: '玉山', name: '玉山熊本熊卡（雙幣卡版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-      { bank: '玉山商業銀行', alias: '玉山', name: '玉山麗寶悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-      { bank: '玉山商業銀行', alias: '玉山', name: '玉山中友百貨悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
-
-      { bank: '兆豐國際商業銀行', alias: '兆豐', name: '兆豐悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
-
+      { bank: '玉山商業銀行', alias: '玉山', name: '玉山麗寶悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-ocean' },
+      { bank: '玉山商業銀行', alias: '玉山', name: '玉山中友百貨悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-teal' },
+      { bank: '兆豐國際商業銀行', alias: '兆豐', name: '兆豐悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-indigo' },
       { bank: '華南商業銀行', alias: '華銀', name: '華銀 LOVE 悠遊酷愛黑卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
-      { bank: '華南商業銀行', alias: '華銀', name: '華銀 LOVE 悠遊寵愛紅卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+      { bank: '華南商業銀行', alias: '華銀', name: '華銀 LOVE 悠遊寵愛紅卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-rose' },
       { bank: '華南商業銀行', alias: '華銀', name: '華銀大甲媽祖認同卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
-
-      { bank: '彰化商業銀行', alias: '彰銀', name: '彰銀 JCB 悠遊晶緻卡（櫻花）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
+      { bank: '彰化商業銀行', alias: '彰銀', name: '彰銀 JCB 悠遊晶緻卡（櫻花）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-rose' },
       { bank: '合作金庫銀行', alias: '合庫', name: '合庫 JCB 悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
       { bank: '上海商業儲蓄銀行', alias: '上海', name: '上海 Teresa 悠遊極緻卡', tier: 'JCB 極緻卡', hasEasyCard: true, color: 'bg-purple' },
-
       { bank: '台中商業銀行', alias: '台中', name: '台中銀 JCB 悠遊加油晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
-      { bank: '台中商業銀行', alias: '台中', name: '台中銀 JCB 媽祖悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' }
+      { bank: '台中商業銀行', alias: '台中', name: '台中銀 JCB 媽祖悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-coral' }
     ];
 
     const DEFAULT_ACTIVITIES = [
@@ -1262,17 +1318,16 @@
     let isSortMode = false;
     let draggedIndex = null;
 
-    // 專屬 7 張預設卡片
     function getDefaultState() {
       return {
         activities: JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES)),
         cards: [
           { id: 'c1', name: '國泰世華 CUBE 卡', bank: '國泰世華商業銀行', tier: 'JCB 晶緻卡', last4: '9280', color: 'bg-green', hasEasyCard: true },
-          { id: 'c2', name: '台新 Richart 卡（JCB 悠遊）', bank: '台新國際商業銀行', tier: 'JCB 晶緻卡', last4: '0000', color: 'bg-amber', hasEasyCard: true },
+          { id: 'c2', name: '台新 Richart 卡（JCB 悠遊）', bank: '台新國際商業銀行', tier: 'JCB 晶緻卡', last4: '8205', color: 'bg-amber', hasEasyCard: true },
           { id: 'c3', name: '中信 LINE Pay 信用卡（JCB 極緻）', bank: '中國信託商業銀行', tier: 'JCB 極緻卡', last4: '7036', color: 'bg-slate', hasEasyCard: false },
           { id: 'c4', name: '聯邦吉鶴悠遊晶緻卡', bank: '聯邦商業銀行', tier: 'JCB 晶緻卡', last4: '3309', color: 'bg-blue', hasEasyCard: true },
-          { id: 'c5', name: '玉山熊本熊卡（雙幣卡版）', bank: '玉山商業銀行', tier: 'JCB 晶緻卡', last4: '1732', color: 'bg-blue', hasEasyCard: true },
-          { id: 'c6', name: '永豐三井 Outlet 聯名卡', bank: '永豐商業銀行', tier: 'JCB 晶緻卡', last4: '6507', color: 'bg-amber', hasEasyCard: true },
+          { id: 'c5', name: '玉山熊本熊卡（雙幣卡版）', bank: '玉山商業銀行', tier: 'JCB 晶緻卡', last4: '1732', color: 'bg-ocean', hasEasyCard: true },
+          { id: 'c6', name: '永豐三井 Outlet 聯名卡', bank: '永豐商業銀行', tier: 'JCB 晶緻卡', last4: '6507', color: 'bg-coral', hasEasyCard: true },
           { id: 'c7', name: '中信秀泰聯名卡', bank: '中國信託商業銀行', tier: 'JCB 晶緻卡', last4: '3277', color: 'bg-purple', hasEasyCard: true }
         ],
         logs: {}
@@ -1285,17 +1340,23 @@
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
 
-        const customActs = (parsed.activities || []).filter(a => a.isCustom);
-        customActs.forEach(a => {
-          a.hasAutoTopUp = true;
-          if (!a.taskLabel) a.taskLabel = '本月已完成消費／核銷';
-          if (!a.taskWarn) a.taskWarn = '⚠️ 記得本月完成達標任務';
-          if (!a.taskDoneBanner) a.taskDoneBanner = '✓ 本月已完成達標任務';
-          if (!a.taskDoneText) a.taskDoneText = '已達標';
-          if (!a.taskTodoText) a.taskTodoText = '未達標';
+        const savedMap = new Map((parsed.activities || []).map(a => [a.id, a]));
+        const mergedDefaults = DEFAULT_ACTIVITIES.map(def => {
+          const prev = savedMap.get(def.id);
+          return prev ? { ...def, ...prev, isCustom: false } : JSON.parse(JSON.stringify(def));
         });
 
-        parsed.activities = [...JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES)), ...customActs];
+        const customActs = (parsed.activities || []).filter(a => a.isCustom).map(a => ({
+          ...a,
+          hasAutoTopUp: true,
+          taskLabel: a.taskLabel || '本月已完成消費／核銷',
+          taskWarn: a.taskWarn || '⚠️ 記得本月完成達標任務',
+          taskDoneBanner: a.taskDoneBanner || '✓ 本月已完成達標任務',
+          taskDoneText: a.taskDoneText || '已達標',
+          taskTodoText: a.taskTodoText || '未達標'
+        }));
+
+        parsed.activities = [...mergedDefaults, ...customActs];
 
         (parsed.cards || []).forEach(c => {
           if (typeof c.hasEasyCard !== 'boolean') c.hasEasyCard = true;
@@ -1381,11 +1442,21 @@
       ['home', 'overview', 'settings'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
       document.getElementById('view-card-detail').classList.remove('hidden');
       window.scrollTo(0, 0);
-      renderCardDetail();
+      renderCardDetail(true);
     }
 
     function goBackHome() {
       switchTab('home');
+    }
+
+    function centerActiveTab(containerId) {
+      requestAnimationFrame(() => {
+        const container = document.getElementById(containerId);
+        const activeBtn = container?.querySelector('.tab-pill.active');
+        if (activeBtn) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
     }
 
     // ==================== SORT MODE & DRAG-AND-DROP ====================
@@ -1548,7 +1619,7 @@
     }
 
     // ==================== RENDER CARD DETAIL ====================
-    function renderActivityTabs(containerId, filterCard = null) {
+    function renderActivityTabs(containerId, filterCard = null, shouldCenter = false) {
       const el = document.getElementById(containerId);
       const visibleActs = state.activities.filter(act => cardSupportsActivity(filterCard, act.id));
 
@@ -1560,14 +1631,16 @@
       `).join('') + `
         <button class="tab-pill add-btn" onclick="openActivityModal()">＋ 自訂活動</button>
       `;
+
+      if (shouldCenter) centerActiveTab(containerId);
     }
 
     function selectActivity(actId) {
       currentActivityId = actId;
-      renderAll();
+      renderAll(true);
     }
 
-    function renderCardDetail() {
+    function renderCardDetail(shouldCenter = false) {
       const card = state.cards.find(c => c.id === currentCardId);
       if (!card) return;
 
@@ -1585,7 +1658,7 @@
       const actReward = calcActivityRewardForCard(card.id, act);
 
       document.getElementById('detailHeaderTitle').textContent = card.name;
-      renderActivityTabs('detailActivityTabs', card);
+      renderActivityTabs('detailActivityTabs', card, shouldCenter);
 
       const doneAll = count >= limit;
       const dotsHtml = Array.from({ length: Math.min(limit, 6) }, (_, i) =>
@@ -1882,15 +1955,22 @@
       switchTab('home');
     }
 
-    // ==================== CUSTOM ACTIVITY MODAL ====================
-    function openActivityModal() {
-      document.getElementById('actName').value = '';
-      document.getElementById('actDesc').value = '';
-      document.getElementById('actTaskLabel').value = '本月已完成消費／核銷';
-      document.getElementById('actLimit').value = '12';
-      document.getElementById('actReward').value = '50';
-      document.getElementById('actTime').value = '10:00';
-      document.getElementById('actUrl').value = JCB_2027_URL;
+    // ==================== ADD / EDIT ACTIVITY MODAL ====================
+    function openActivityModal(actId = null) {
+      const act = actId ? state.activities.find(a => a.id === actId) : null;
+      document.getElementById('activityModalTitle').textContent = act ? `編輯活動：${act.name}` : '新增自訂活動';
+      document.getElementById('editActivityId').value = act ? act.id : '';
+      document.getElementById('actIcon').value = act ? (act.icon || '✨') : '✨';
+      document.getElementById('actName').value = act ? act.name : '';
+      document.getElementById('actDesc').value = act ? (act.desc || '') : '';
+      document.getElementById('actUrl').value = act ? (act.url || JCB_2027_URL) : JCB_2027_URL;
+      document.getElementById('actTaskLabel').value = act ? (act.taskLabel || '本月已完成消費／核銷') : '本月已完成消費／核銷';
+      document.getElementById('actLimit').value = act ? (act.annualLimit || 12) : 12;
+      document.getElementById('actReward').value = act ? (act.rewardAmount ?? 50) : 50;
+      document.getElementById('actDay').value = act ? String(act.day || 1) : '1';
+      document.getElementById('actTime').value = act
+        ? `${pad(act.hour ?? 10)}:${pad(act.minute ?? 0)}`
+        : '10:00';
       document.getElementById('activityModal').classList.remove('hidden');
     }
 
@@ -1898,36 +1978,68 @@
       document.getElementById('activityModal').classList.add('hidden');
     }
 
-    function saveCustomActivity() {
+    function saveActivity() {
+      const editId = document.getElementById('editActivityId').value;
       const name = document.getElementById('actName').value.trim();
       if (!name) { alert('請輸入活動名稱'); return; }
-      const [h, m] = (document.getElementById('actTime').value || '10:00').split(':');
+
+      const icon = document.getElementById('actIcon').value.trim() || '✨';
+      const desc = document.getElementById('actDesc').value.trim() || '2027 JCB 優惠活動';
+      const url = document.getElementById('actUrl').value.trim() || JCB_2027_URL;
       const taskLabel = document.getElementById('actTaskLabel').value.trim() || '本月已完成消費／核銷';
-      const newAct = {
-        id: 'custom_' + Date.now(),
-        name,
-        icon: '✨',
-        desc: document.getElementById('actDesc').value.trim() || '2027 自訂優惠活動',
-        day: 1,
-        hour: Number(h) || 10,
-        minute: Number(m) || 0,
-        annualLimit: Number(document.getElementById('actLimit').value) || 12,
-        rewardAmount: Number(document.getElementById('actReward').value) || 0,
-        hasAutoTopUp: true,
-        taskLabel,
-        taskWarn: '⚠️ 記得本月完成達標任務',
-        taskDoneBanner: '✓ 本月已完成達標任務',
-        taskDoneText: '已達標',
-        taskTodoText: '未達標',
-        finePrint: '自訂活動規則以官方公告為準。',
-        url: document.getElementById('actUrl').value.trim() || JCB_2027_URL,
-        isCustom: true
-      };
-      state.activities.push(newAct);
-      currentActivityId = newAct.id;
+      const annualLimit = Math.max(1, Number(document.getElementById('actLimit').value) || 12);
+      const rewardAmount = Math.max(0, Number(document.getElementById('actReward').value) || 0);
+      const day = Number(document.getElementById('actDay').value) || 1;
+      const [h, m] = (document.getElementById('actTime').value || '10:00').split(':');
+      const hour = Number(h) || 10;
+      const minute = Number(m) || 0;
+
+      if (editId) {
+        const target = state.activities.find(a => a.id === editId);
+        if (target) {
+          Object.assign(target, {
+            icon,
+            name,
+            desc,
+            url,
+            taskLabel,
+            annualLimit,
+            rewardAmount,
+            day,
+            hour,
+            minute,
+            hasAutoTopUp: true
+          });
+        }
+        currentActivityId = editId;
+      } else {
+        const newAct = {
+          id: 'custom_' + Date.now(),
+          icon,
+          name,
+          desc,
+          url,
+          taskLabel,
+          annualLimit,
+          rewardAmount,
+          day,
+          hour,
+          minute,
+          hasAutoTopUp: true,
+          taskWarn: '⚠️ 記得本月完成達標任務',
+          taskDoneBanner: '✓ 本月已完成達標任務',
+          taskDoneText: '已達標',
+          taskTodoText: '未達標',
+          finePrint: '自訂活動規則以官方公告為準。',
+          isCustom: true
+        };
+        state.activities.push(newAct);
+        currentActivityId = newAct.id;
+      }
+
       saveState();
       closeActivityModal();
-      renderAll();
+      renderAll(true);
     }
 
     function deleteActivity(id) {
@@ -1939,8 +2051,8 @@
     }
 
     // ==================== OVERVIEW & REWARD STATS ====================
-    function renderOverview() {
-      renderActivityTabs('overviewActivityTabs', null);
+    function renderOverview(shouldCenter = false) {
+      renderActivityTabs('overviewActivityTabs', null, shouldCenter);
       const act = getActivity(currentActivityId);
 
       let grandEarned = 0;
@@ -2001,14 +2113,18 @@
       const el = document.getElementById('settingsActivityList');
       el.innerHTML = state.activities.map(act => `
         <div class="history-item">
-          <div>
+          <div style="min-width:0; flex:1;">
             <div class="h-date" style="font-size:14px;">${act.icon || '✨'} ${esc(act.name)}</div>
-            <div class="h-slot">年度上限 ${act.annualLimit} 次 · 單次回饋 NT$${act.rewardAmount || 0}</div>
+            <div class="h-slot">上限 ${act.annualLimit} 次 · 回饋 NT$${act.rewardAmount || 0} · ${pad(act.hour ?? 10)}:${pad(act.minute ?? 0)}</div>
+            <div class="h-slot" style="color:var(--primary); margin-top:2px;">${esc(act.url || JCB_2027_URL)}</div>
           </div>
-          ${act.isCustom
-            ? `<button class="text-btn" style="color:var(--danger);" onclick="deleteActivity('${act.id}')">刪除</button>`
-            : `<span class="h-slot">內建</span>`
-          }
+          <div class="row-btns">
+            <button class="pill-action-btn" style="padding:5px 10px; font-size:12px;" onclick="openActivityModal('${act.id}')">編輯</button>
+            ${act.isCustom
+              ? `<button class="text-btn" style="color:var(--danger); padding:4px;" onclick="deleteActivity('${act.id}')">刪除</button>`
+              : ''
+            }
+          </div>
         </div>
       `).join('');
     }
@@ -2096,18 +2212,27 @@
 
     function resetAllData() {
       if (!confirm('確定要重置所有資料嗎？')) return;
-      localStorage.removeItem(STORAGE_KEY);
+      [
+        'jcb_2027_card_first_v6',
+        'jcb_2027_card_first_v5',
+        'jcb_2027_card_first_v4',
+        'jcb_2027_card_first_v3'
+      ].forEach(k => localStorage.removeItem(k));
       state = getDefaultState();
       currentCardId = state.cards[0]?.id || null;
       renderAll();
     }
 
-    function renderAll() {
+    function renderAll(shouldCenter = false) {
       renderHome();
       if (!document.getElementById('view-card-detail').classList.contains('hidden')) {
-        renderCardDetail();
+        renderCardDetail(shouldCenter);
       }
-      renderOverview();
+      if (!document.getElementById('view-overview').classList.contains('hidden')) {
+        renderOverview(shouldCenter);
+      } else {
+        renderOverview(false);
+      }
       renderSettings();
       updateCountdown();
     }
