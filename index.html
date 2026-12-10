@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027 JCB助手" />
+  <meta name="theme-color" content="#f2f4f7" />
+  <title>2027 JCB 登錄助手</title>
+  <style>
+    :root {
+      --primary: #007aff;
+      --primary-soft: #e8f2ff;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --green-soft: #dcfce7;
+      --orange: #f97316;
+      --bg: #f2f4f7;
+      --card-bg: #ffffff;
+      --text-main: #111827;
+      --text-sub: #6b7280;
+      --border: #e5e7eb;
+      --danger: #ef4444;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Sticky Top Nav */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: rgba(242, 244, 247, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 12px 16px 10px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.06);
+      background: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      flex-shrink: 0;
+    }
+
+    .top-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .pill-action-btn {
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: 99px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      flex-shrink: 0;
+    }
+    .pill-action-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Activity Tabs */
+    .tabs-scroll {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 12px 16px 4px;
+      scrollbar-width: none;
+    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
+
+    .tab-pill {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      background: #e5e7eb;
+      color: #4b5563;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s;
+    }
+    .tab-pill.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(0, 122, 255, 0.28);
+    }
+    .tab-pill.add-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1.5px dashed var(--primary);
+    }
+
+    .content { padding: 14px 16px; }
+
+    /* Visual Credit Card */
+    .credit-card-wrap {
+      position: relative;
+      margin-bottom: 16px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .credit-card-wrap.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .credit-card-wrap.drag-over {
+      border-top: 3px solid var(--primary);
+      padding-top: 8px;
+    }
+
+    .credit-card {
+      border-radius: 20px;
+      padding: 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .credit-card:active { transform: scale(0.985); }
+
+    /* Sort Mode Card Style */
+    .sort-card-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drag-handle {
+      font-size: 20px;
+      color: var(--text-sub);
+      padding: 8px 6px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .drag-handle:active { cursor: grabbing; color: var(--primary); }
+    .sort-color-bar {
+      width: 6px;
+      height: 38px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .sort-info { flex: 1; min-width: 0; }
+    .sort-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sort-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+    .sort-arrows { display: flex; gap: 4px; flex-shrink: 0; }
+    .arrow-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .arrow-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .bg-green { background: linear-gradient(135deg, #4ade80, #16a34a); }
+    .bg-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .bg-slate { background: linear-gradient(135deg, #475569, #0f172a); }
+    .bg-purple { background: linear-gradient(135deg, #a855f7, #6d28d9); }
+    .bg-amber { background: linear-gradient(135deg, #f59e0b, #b45309); }
+
+    .cc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    .cc-bank { font-size: 13px; opacity: 0.92; font-weight: 500; }
+    .cc-badge {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .cc-badge.pending { color: #374151; }
+
+    .cc-name { font-size: 20px; font-weight: 800; margin: 0 0 4px; letter-spacing: 0.2px; }
+    .cc-tier { font-size: 13px; opacity: 0.88; margin-bottom: 14px; }
+
+    .cc-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cc-digits { font-size: 15px; font-weight: 600; letter-spacing: 1px; opacity: 0.95; }
+    .cc-dots { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; }
+    .cc-no-easycard {
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 3px 9px;
+      border-radius: 99px;
+      opacity: 0.95;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+    }
+    .dot.filled { background: #fff; }
+
+    /* Home Countdown Strip */
+    .countdown-strip {
+      background: #1e293b;
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .countdown-label { font-size: 12px; color: #cbd5e1; margin-bottom: 2px; }
+    .countdown-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Reward Dashboard Banner (Overview) */
+    .reward-hero {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+    }
+    .reward-hero-label { font-size: 13px; color: rgba(255,255,255,0.78); margin-bottom: 4px; }
+    .reward-hero-amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 14px;
+    }
+    .reward-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
+    .rh-sub-label { font-size: 11px; color: rgba(255,255,255,0.7); }
+    .rh-sub-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    /* Activity Info & Big Buttons */
+    .act-info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .act-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .act-info-title { font-size: 16px; font-weight: 700; margin: 0 0 2px; }
+    .act-info-desc { font-size: 13px; color: var(--text-sub); margin: 0; }
+    .act-status-line {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-dark);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .big-pill-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 99px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      text-decoration: none;
+      transition: transform 0.1s;
+    }
+    .big-pill-btn:active { transform: scale(0.985); }
+    .big-pill-btn.logged { background: var(--green-soft); color: #166534; }
+    .big-pill-btn.unlogged { background: var(--primary); color: #fff; }
+    .big-pill-btn.white {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 4px 4px 18px;
+      line-height: 1.5;
+    }
+
+    /* Section Card */
+    .section-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: #4b5563;
+      margin: 18px 4px 10px;
+    }
+
+    .white-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .switch-title { font-size: 15px; font-weight: 600; }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #d1d5db;
+      transition: .2s;
+      border-radius: 99px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider { background-color: var(--green); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .warn-line {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #f3f4f6;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--orange);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .warn-line.done { color: var(--green-dark); }
+
+    /* 12-Month Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .cal-cell {
+      background: #eceef2;
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+    }
+    .cal-cell:active { transform: scale(0.95); }
+    .cal-cell.logged {
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+      color: #fff;
+    }
+    .cal-cell.current-focus { border-color: #111827; }
+    .cal-month { font-size: 15px; font-weight: 700; }
+    .cal-sub {
+      font-size: 11px;
+      margin-top: 3px;
+      opacity: 0.95;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .dollar-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--green-dark);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .dollar-tag.unpaid {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.85);
+      color: #fff;
+    }
+
+    /* History List */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .history-item:last-child { border-bottom: none; padding-bottom: 4px; }
+    .history-item:first-child { padding-top: 4px; }
+    .h-date { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .h-slot { font-size: 12px; color: var(--text-sub); }
+    .h-right { text-align: right; cursor: pointer; }
+    .h-time { font-size: 13px; color: var(--text-sub); margin-bottom: 4px; }
+    .h-status {
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .h-status.done { color: var(--green-dark); }
+    .h-status.todo { color: var(--text-sub); }
+
+    /* Floating Pill Bottom Nav */
+    .floating-nav-wrap {
+      position: fixed;
+      bottom: calc(14px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      max-width: 380px;
+      z-index: 35;
+    }
+    .floating-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 99px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-radius: 99px;
+      padding: 6px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: #eef2f6;
+      color: var(--primary);
+    }
+    .nav-icon { font-size: 18px; line-height: 1.1; }
+
+    /* Forms & Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(24px + var(--safe-bottom));
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .text-btn {
+      background: none;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .text-btn.primary { color: var(--primary); }
+
+    /* Preset Card Picker */
+    .preset-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .preset-list {
+      max-height: 185px;
+      overflow-y: auto;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preset-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .preset-item:active { background: var(--primary-soft); }
+    .preset-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .preset-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .preset-meta { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+    .preset-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .preset-badge.easy { background: var(--green-soft); color: var(--green-dark); }
+    .preset-badge.no-easy { background: #f3f4f6; color: var(--text-sub); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      background: #fff;
+      outline: none;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .color-picker { display: flex; gap: 10px; }
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+    .color-dot.selected { border-color: #111827; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-danger-outline {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-sub); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== VIEW 1: HOME (CARDS LIST) ==================== -->
+    <div id="view-home">
+      <div class="top-bar">
+        <div class="top-row">
+          <h1 class="top-title">2027 JCB 卡片</h1>
+          <div class="top-actions">
+            <button id="sortModeBtn" class="pill-action-btn" onclick="toggleSortMode()">⇅ 排序</button>
+            <button class="pill-action-btn" onclick="openCardModal()">＋ 新增</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div id="sortModeHint" class="helper-note hidden" style="margin-top:0; margin-bottom:12px; color:var(--primary); font-weight:600;">
+          按住左側「☰」上下拖曳，或點擊右側箭頭調整卡片順序。
+        </div>
+
+        <div id="homeCountdownBox" class="countdown-strip">
+          <div>
+            <div class="countdown-label">2027 悠遊自動加值（1/11/21日 09:00）倒數</div>
+            <div id="homeCountdown" class="countdown-val">計算中...</div>
+          </div>
+          <a href="https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/" target="_blank" rel="noopener noreferrer"
+             style="background: var(--primary); color:#fff; text-decoration:none; padding:8px 12px; border-radius:10px; font-size:13px; font-weight:700;">
+            2027 官網 ↗
+          </a>
+        </div>
+
+        <div id="homeCardsContainer"></div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: CARD DETAIL ==================== -->
+    <div id="view-card-detail" class="hidden">
+      <div class="top-bar" style="padding-bottom: 4px;">
+        <div class="top-row">
+          <button class="nav-circle-btn" onclick="goBackHome()">‹</button>
+          <h1 id="detailHeaderTitle" class="top-title">卡片名稱</h1>
+          <button class="pill-action-btn" onclick="openCardModal(currentCardId)">編輯卡片</button>
+        </div>
+        <div id="detailActivityTabs" class="tabs-scroll" style="padding-left:0; padding-right:0;"></div>
+      </div>
+
+      <div class="content">
+        <div id="detailCardBanner"></div>
+
+        <div class="act-info-row">
+          <div id="detailActIcon" class="act-icon-box">🚆</div>
+          <div>
+            <h3 id="detailActName" class="act-info-title">悠遊自動加值</h3>
+            <p id="detailActDesc" class="act-info-desc">自動加值享 10% 回饋，每月最高 NT$50</p>
+          </div>
+        </div>
+        <div id="detailActSummary" class="act-status-line"></div>
+
+        <button id="toggleCurrentMonthBtn" class="big-pill-btn logged" onclick="quickToggleCurrentMonth()"></button>
+        <a id="detailOfficialLink" href="https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/" target="_blank" rel="noopener noreferrer" class="big-pill-btn white">
+          🧭 前往官網登錄
+        </a>
+        <div id="quickActionHint" class="helper-note"></div>
+
+        <div id="topUpSection">
+          <div class="section-label">本月回饋與達標追蹤</div>
+          <div class="white-box">
+            <div class="switch-row">
+              <span id="taskSwitchLabel" class="switch-title">本月已自動加值 NT$500 以上</span>
+              <label class="switch">
+                <input type="checkbox" id="currentMonthTopUpToggle" onchange="toggleCurrentMonthTopUp(this.checked)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div id="topUpWarnLine" class="warn-line">⚠️ 記得本月要加值</div>
+          </div>
+          <div id="activityFinePrint" class="helper-note"></div>
+        </div>
+
+        <div class="section-label">2027 年登錄月曆</div>
+        <div class="white-box">
+          <div id="calendarGrid" class="cal-grid"></div>
+        </div>
+        <div class="helper-note">點已登錄的月份可編輯或標記達標；點未登錄的月份可補登。</div>
+
+        <div class="section-label">登錄紀錄</div>
+        <div id="historyList" class="white-box"></div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: OVERVIEW & REWARDS ==================== -->
+    <div id="view-overview" class="hidden">
+      <div class="top-bar">
+        <div class="top-row">
+          <h1 class="top-title">2027 回饋總覽</h1>
+          <button class="pill-action-btn" onclick="exportICS()">📅 匯出 .ics</button>
+        </div>
+        <div id="overviewActivityTabs" class="tabs-scroll" style="padding-left:0; padding-right:0;"></div>
+      </div>
+      <div class="content">
+        <div class="reward-hero">
+          <div class="reward-hero-label">2027 全卡片累計已達標回饋</div>
+          <div id="grandTotalEarned" class="reward-hero-amount">NT$ 0</div>
+          <div class="reward-hero-grid">
+            <div>
+              <div class="rh-sub-label">待達標／潛在回饋</div>
+              <div id="grandTotalPending" class="rh-sub-val" style="color:#fbbf24;">NT$ 0</div>
+            </div>
+            <div>
+              <div class="rh-sub-label">目前活動累計回饋</div>
+              <div id="currentActEarned" class="rh-sub-val" style="color:#4ade80;">NT$ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:4px;">各卡回饋總金額統計</div>
+        <div id="overviewList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 4: SETTINGS ==================== -->
+    <div id="view-settings" class="hidden">
+      <div class="top-bar">
+        <div class="top-row">
+          <h1 class="top-title">設定與備份</h1>
+        </div>
+      </div>
+      <div class="content">
+        <div class="white-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <strong style="font-size:15px;">2027 活動管理</strong>
+            <button class="pill-action-btn" style="padding:5px 12px; font-size:13px;" onclick="openActivityModal()">＋ 自訂活動</button>
+          </div>
+          <div id="settingsActivityList"></div>
+        </div>
+
+        <div class="white-box">
+          <strong style="font-size:15px; display:block; margin-bottom:10px;">資料備份與還原</strong>
+          <button class="btn-secondary" onclick="exportJSON()">⬇️ 匯出備份檔 (JSON)</button>
+          <button class="btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ 匯入備份檔 (JSON)</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
+          <button class="btn-danger-outline" onclick="resetAllData()">🗑️ 重置所有資料</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Pill Bottom Navigation -->
+    <div class="floating-nav-wrap">
+      <nav class="floating-nav">
+        <button id="nav-home" class="nav-btn active" onclick="switchTab('home')">
+          <span class="nav-icon">🏠</span>
+          <span>首頁</span>
+        </button>
+        <button id="nav-overview" class="nav-btn" onclick="switchTab('overview')">
+          <span class="nav-icon">💰</span>
+          <span>總覽</span>
+        </button>
+        <button id="nav-settings" class="nav-btn" onclick="switchTab('settings')">
+          <span class="nav-icon">⚙️</span>
+          <span>設定</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT CARD ==================== -->
+  <div id="cardModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCardModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button class="text-btn" onclick="closeCardModal()">取消</button>
+        <h3 id="cardModalTitle" class="modal-title">新增卡片</h3>
+        <button class="text-btn primary" onclick="saveCard()">儲存</button>
+      </div>
+      <input type="hidden" id="editCardId" />
+
+      <!-- Quick Preset Picker (only shown when adding new card) -->
+      <div id="presetPickerSection" class="preset-box">
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">⚡ 快速套用 JCB 信用卡（共 34 張）</div>
+        <input type="text" id="presetSearchInput" class="form-input" style="padding:8px 10px; font-size:13px;"
+               placeholder="搜尋銀行或卡名（例：台新、中信、富邦、一銀、悠遊）" oninput="renderPresetList()" />
+        <div id="presetCardList" class="preset-list"></div>
+      </div>
+
+      <div class="form-group">
+        <label>卡片名稱</label>
+        <input type="text" id="cardName" class="form-input" placeholder="例：國泰世華 CUBE 悠遊聯名卡" />
+      </div>
+      <div class="form-group">
+        <label>發卡銀行</label>
+        <input type="text" id="cardBank" class="form-input" placeholder="例：國泰世華商業銀行" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>卡等</label>
+          <input type="text" id="cardTier" class="form-input" placeholder="JCB 晶緻卡" value="JCB 晶緻卡" />
+        </div>
+        <div class="form-group">
+          <label>卡號末四碼（選填）</label>
+          <input type="text" id="cardLast4" class="form-input" maxlength="4" placeholder="9280" />
+        </div>
+      </div>
+
+      <!-- EasyCard Toggle -->
+      <div class="form-group">
+        <div class="switch-row" style="background:#f9fafb; padding:12px; border-radius:12px;">
+          <div>
+            <div class="switch-title" style="font-size:14px;">附帶悠遊卡功能</div>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:2px;">關閉後將不參與悠遊自動加值登錄</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="cardHasEasyCard" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>卡面色系</label>
+        <div class="color-picker" id="colorPicker">
+          <div class="color-dot bg-green selected" data-color="bg-green" onclick="pickColor('bg-green')"></div>
+          <div class="color-dot bg-blue" data-color="bg-blue" onclick="pickColor('bg-blue')"></div>
+          <div class="color-dot bg-slate" data-color="bg-slate" onclick="pickColor('bg-slate')"></div>
+          <div class="color-dot bg-purple" data-color="bg-purple" onclick="pickColor('bg-purple')"></div>
+          <div class="color-dot bg-amber" data-color="bg-amber" onclick="pickColor('bg-amber')"></div>
+        </div>
+      </div>
+      <button id="deleteCardBtn" class="btn-danger-outline hidden" style="margin-top:8px;" onclick="deleteCurrentCard()">刪除此卡片</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT MONTH LOG ==================== -->
+  <div id="monthModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeMonthModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button class="text-btn" onclick="closeMonthModal()">取消</button>
+        <h3 id="monthModalTitle" class="modal-title">2027 年 1 月登錄</h3>
+        <button class="text-btn primary" onclick="saveMonthLog()">儲存</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>登錄梯次（日）</label>
+          <select id="logDaySelect" class="form-select">
+            <option value="1">1 日時段（第1梯）</option>
+            <option value="11">11 日時段（第2梯）</option>
+            <option value="21">21 日時段（第3梯）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>登錄時間</label>
+          <input type="time" id="logTimeInput" class="form-input" value="09:00" />
+        </div>
+      </div>
+      <div id="modalTopUpRow" class="form-group">
+        <div class="switch-row" style="background:#f9fafb; padding:12px; border-radius:12px;">
+          <span id="modalTaskLabel" class="switch-title" style="font-size:14px;">已完成本月達標任務</span>
+          <label class="switch">
+            <input type="checkbox" id="logTopUpCheck" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <button id="deleteLogBtn" class="btn-danger-outline hidden" onclick="deleteMonthLog()">取消此月份登錄紀錄</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CUSTOM ACTIVITY ==================== -->
+  <div id="activityModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeActivityModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <button class="text-btn" onclick="closeActivityModal()">取消</button>
+        <h3 class="modal-title">新增自訂活動</h3>
+        <button class="text-btn primary" onclick="saveCustomActivity()">儲存</button>
+      </div>
+      <div class="form-group">
+        <label>活動名稱</label>
+        <input type="text" id="actName" class="form-input" placeholder="例：LINE GO TAXI、星宇航空折抵" />
+      </div>
+      <div class="form-group">
+        <label>活動簡述</label>
+        <input type="text" id="actDesc" class="form-input" placeholder="例：每月消費滿額享折扣" />
+      </div>
+      <div class="form-group">
+        <label>達標開關文字（仿悠遊卡模式）</label>
+        <input type="text" id="actTaskLabel" class="form-input" placeholder="例：本月已完成消費／核銷" value="本月已完成消費／核銷" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>每卡年度上限次數</label>
+          <input type="number" id="actLimit" class="form-input" value="12" min="1" max="52" />
+        </div>
+        <div class="form-group">
+          <label>單次回饋金額 (NT$)</label>
+          <input type="number" id="actReward" class="form-input" value="50" min="0" step="10" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>開放時間</label>
+          <input type="time" id="actTime" class="form-input" value="10:00" />
+        </div>
+        <div class="form-group">
+          <label>活動登錄網址</label>
+          <input type="url" id="actUrl" class="form-input" value="https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_YEAR = 2027;
+    const JCB_2027_URL = 'https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/';
+    const STORAGE_KEY = 'jcb_2027_card_first_v3';
+
+    // 完整 JCB 信用卡預設清單（個人補充 2 張 + 圖片整理 32 張 = 34 張）
+    const PRESET_CARDS = [
+      // 使用者補充的 2 張卡片（置頂方便選取）
+      { bank: '台新國際商業銀行', alias: '台新', name: '台新 Richart 卡（JCB 悠遊）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信 LINE Pay 信用卡（JCB 極緻）', tier: 'JCB 極緻卡', hasEasyCard: false, color: 'bg-slate' },
+
+      // 圖片一覽表（32 張 JCB 悠遊卡）
+      { bank: '遠東國際商業銀行', alias: '遠銀', name: '遠銀快樂信用卡（悠遊）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+      { bank: '遠東國際商業銀行', alias: '遠銀', name: '遠銀 C\'est Moi 旅遊悠遊卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+
+      { bank: '永豐商業銀行', alias: '永豐', name: '永豐保倍卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+      { bank: '永豐商業銀行', alias: '永豐', name: '永豐鈦豐卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
+      { bank: '永豐商業銀行', alias: '永豐', name: '永豐三井 Outlet 聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+
+      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 J 卡（日本娃娃版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 J 卡（達摩版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+      { bank: '台北富邦銀行', alias: '富邦', name: '富邦 JU 卡（原民男版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信漢神聯名卡（洲際版）', tier: 'JCB 極緻／晶緻卡', hasEasyCard: true, color: 'bg-purple' },
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信 ANA 聯名卡（需年費）', tier: 'JCB 極緻／晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信 LaLaport 卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信秀泰聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
+      { bank: '中國信託商業銀行', alias: '中信', name: '中信勤美天地聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
+
+      { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦吉鶴悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
+      { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦全國加油聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+      { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦微風悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
+
+      { bank: '國泰世華商業銀行', alias: '國泰', name: '國泰世華 CUBE 卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
+
+      { bank: '第一商業銀行', alias: '一銀', name: '一銀悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
+      { bank: '第一商業銀行', alias: '一銀', name: '一銀環貫綠佳利聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
+
+      { bank: '新光商業銀行', alias: '新光', name: '新光悠遊聯名晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+
+      { bank: '玉山商業銀行', alias: '玉山', name: '玉山熊本熊卡（雙幣卡版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
+      { bank: '玉山商業銀行', alias: '玉山', name: '玉山麗寶悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+      { bank: '玉山商業銀行', alias: '玉山', name: '玉山中友百貨悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
+
+      { bank: '兆豐國際商業銀行', alias: '兆豐', name: '兆豐悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
+
+      { bank: '華南商業銀行', alias: '華銀', name: '華銀 LOVE 悠遊酷愛黑卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
+      { bank: '華南商業銀行', alias: '華銀', name: '華銀 LOVE 悠遊寵愛紅卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+      { bank: '華南商業銀行', alias: '華銀', name: '華銀大甲媽祖認同卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
+
+      { bank: '彰化商業銀行', alias: '彰銀', name: '彰銀 JCB 悠遊晶緻卡（櫻花）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
+      { bank: '合作金庫銀行', alias: '合庫', name: '合庫 JCB 悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
+      { bank: '上海商業儲蓄銀行', alias: '上海', name: '上海 Teresa 悠遊極緻卡', tier: 'JCB 極緻卡', hasEasyCard: true, color: 'bg-purple' },
+
+      { bank: '台中商業銀行', alias: '台中', name: '台中銀 JCB 悠遊加油晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
+      { bank: '台中商業銀行', alias: '台中', name: '台中銀 JCB 媽祖悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' }
+    ];
+
+    const DEFAULT_ACTIVITIES = [
+      {
+        id: 'easycard',
+        name: '悠遊自動加值',
+        icon: '🚆',
+        desc: '自動加值享 10% 回饋，每月最高 NT$50（37,500卡/月）',
+        day: 1,
+        hour: 9,
+        minute: 0,
+        annualLimit: 3,
+        rewardAmount: 50,
+        hasAutoTopUp: true,
+        taskLabel: '本月已自動加值 NT$500 以上',
+        taskWarn: '⚠️ 記得本月要加值 NT$500',
+        taskDoneBanner: '✓ 本月已完成 NT$500 自動加值，符合 10% 回饋資格',
+        taskDoneText: '已加值',
+        taskTodoText: '未加值',
+        finePrint: '每月 1、11、21 日 09:00 分三梯開放（每梯 12,500 卡），每卡每年上限 3 次。實際以 2027 JCB 官網為準。',
+        url: JCB_2027_URL,
+        isCustom: false
+      },
+      {
+        id: 'familymart',
+        name: '全家生活應援',
+        icon: '🏪',
+        desc: '全盈+PAY 綁 JCB 滿 NT$200 贈 NT$50（6,000名/月）',
+        day: 1,
+        hour: 15,
+        minute: 0,
+        annualLimit: 12,
+        rewardAmount: 50,
+        hasAutoTopUp: true,
+        taskLabel: '本月全盈+PAY 累計消費滿 NT$200',
+        taskWarn: '⚠️ 記得本月於全家消費滿 NT$200',
+        taskDoneBanner: '✓ 本月已消費滿 NT$200，次月底贈 NT$50 折抵金',
+        taskDoneText: '已達標',
+        taskTodoText: '未達標',
+        finePrint: '2027 新增權益！每月 1、11、21 日 15:00 開放登錄。全家店鋪或 APP 使用全盈+PAY 綁定 JCB 消費滿 NT$200。',
+        url: JCB_2027_URL,
+        isCustom: false
+      },
+      {
+        id: 'starbucks',
+        name: '星巴克優惠',
+        icon: '☕',
+        desc: '指定大杯飲品一杯半價（12,000名/月）',
+        day: 1,
+        hour: 10,
+        minute: 30,
+        annualLimit: 3,
+        rewardAmount: 75,
+        hasAutoTopUp: true,
+        taskLabel: '本月已至門市兌換半價飲品',
+        taskWarn: '⚠️ 記得月底前去星巴克兌換序號',
+        taskDoneBanner: '✓ 本月已完成星巴克半價飲品兌換',
+        taskDoneText: '已兌換',
+        taskTodoText: '未兌換',
+        finePrint: '每卡每年限登錄 3 次（登錄成功即計次）。適用大杯美式、那堤、焦糖瑪奇朵、醇濃抹茶那堤、蜜柚紅茶、福吉茶那堤等。',
+        url: JCB_2027_URL,
+        isCustom: false
+      },
+      {
+        id: 'dining_jp',
+        name: '食在日系',
+        icon: '🍜',
+        desc: '指定日系餐廳單筆滿 NT$500 折 NT$50（15,000名/月）',
+        day: 1,
+        hour: 10,
+        minute: 0,
+        annualLimit: 12,
+        rewardAmount: 50,
+        hasAutoTopUp: true,
+        taskLabel: '本月已消費滿 NT$500 並折抵',
+        taskWarn: '⚠️ 記得於指定日系餐廳刷實體卡折抵',
+        taskDoneBanner: '✓ 本月已完成日系餐廳滿 NT$500 折 NT$50',
+        taskDoneText: '已折抵',
+        taskTodoText: '未折抵',
+        finePrint: '適用品牌：壽司郎、大戶屋、涮乃葉、CoCo壹番屋、鳥貴族、彌生軒、IKIGAI燒肉、花月嵐、金子半之助等（限實體卡結帳）。',
+        url: JCB_2027_URL,
+        isCustom: false
+      },
+      {
+        id: 'dining_kr',
+        name: '食在韓系',
+        icon: '🍗',
+        desc: '指定韓系餐廳單筆滿 NT$500 折 NT$50（4,500名/月）',
+        day: 1,
+        hour: 10,
+        minute: 0,
+        annualLimit: 12,
+        rewardAmount: 50,
+        hasAutoTopUp: true,
+        taskLabel: '本月已消費滿 NT$500 並折抵',
+        taskWarn: '⚠️ 記得於指定韓系餐廳刷實體卡折抵',
+        taskDoneBanner: '✓ 本月已完成韓系餐廳滿 NT$500 折 NT$50',
+        taskDoneText: '已折抵',
+        taskTodoText: '未折抵',
+        finePrint: '適用品牌：bb.q CHICKEN、Bonchon 本村炸雞、北村豆腐家、涓豆腐、姜滿堂、韓姜熙的小廚房等（限實體卡結帳）。',
+        url: JCB_2027_URL,
+        isCustom: false
+      },
+      {
+        id: 'dining_tw',
+        name: '食在台系',
+        icon: '🍲',
+        desc: '指定台系餐廳單筆滿 NT$500 折 NT$50（4,500名/月）',
+        day: 1,
+        hour: 10,
+        minute: 0,
+        annualLimit: 12,
+        rewardAmount: 50,
+        hasAutoTopUp: true,
+        taskLabel: '本月已消費滿 NT$500 並折抵',
+        taskWarn: '⚠️ 記得於指定台系餐廳刷實體卡折抵',
+        taskDoneBanner: '✓ 本月已完成台系餐廳滿 NT$500 折 NT$50',
+        taskDoneText: '已折抵',
+        taskTodoText: '未折抵',
+        finePrint: '2027 新增權益！適用品牌：1010湘、欣葉小聚、時時香、就饗鐵板燒、SHANN SHANN 小香、黑武士老火鍋、臺虎精釀等。',
+        url: JCB_2027_URL,
+        isCustom: false
+      },
+      {
+        id: 'lifestyle_jp',
+        name: '質感日系生活',
+        icon: '🛍️',
+        desc: '台隆手創館 / LOPIA 滿 NT$1,000 折 NT$100（6,000名/月）',
+        day: 1,
+        hour: 10,
+        minute: 0,
+        annualLimit: 12,
+        rewardAmount: 100,
+        hasAutoTopUp: true,
+        taskLabel: '本月已消費滿 NT$1,000 並折抵',
+        taskWarn: '⚠️ 記得於台隆手創館或 LOPIA 刷卡折抵',
+        taskDoneBanner: '✓ 本月已完成日系生活滿 NT$1,000 折 NT$100',
+        taskDoneText: '已折抵',
+        taskTodoText: '未折抵',
+        finePrint: '適用店家：HANDS 台隆手創館（實體門市）、LOPIA（開立 LOPIA 發票之店鋪）。',
+        url: JCB_2027_URL,
+        isCustom: false
+      },
+      {
+        id: 'japanese_feast',
+        name: '和風饗宴',
+        icon: '🍱',
+        desc: '平日午餐兩人同行第二位半價（200組/週）',
+        day: 1,
+        hour: 10,
+        minute: 0,
+        annualLimit: 3,
+        rewardAmount: 500,
+        hasAutoTopUp: true,
+        taskLabel: '本月已完成預約用餐',
+        taskWarn: '⚠️ 記得準時赴約（未到且未取消將取消年度資格）',
+        taskDoneBanner: '✓ 本月已完成和風饗宴用餐',
+        taskDoneText: '已用餐',
+        taskTodoText: '未用餐',
+        finePrint: '每週一 10:00 開放預約下週平日午餐，每卡每年限 3 次。適用：二本松、和牛涮(西門/羅斯福)、壽司美登利、屋馬、高雄日航等。',
+        url: JCB_2027_URL,
+        isCustom: false
+      }
+    ];
+
+    let state = loadState();
+    let currentCardId = state.cards[0]?.id || null;
+    let currentActivityId = state.activities[0]?.id || 'easycard';
+    let selectedCardColor = 'bg-green';
+    let selectedPresetIndex = -1;
+    let editingMonthNum = 1;
+    let isSortMode = false;
+    let draggedIndex = null;
+
+    function getDefaultState() {
+      return {
+        activities: JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES)),
+        cards: [
+          { id: 'c1', name: '國泰世華 CUBE 卡', bank: '國泰世華商業銀行', tier: 'JCB 晶緻卡', last4: '9280', color: 'bg-green', hasEasyCard: true },
+          { id: 'c2', name: '台新 Richart 卡（JCB 悠遊）', bank: '台新國際商業銀行', tier: 'JCB 晶緻卡', last4: '0000', color: 'bg-amber', hasEasyCard: true },
+          { id: 'c3', name: '中信 LINE Pay 信用卡（JCB 極緻）', bank: '中國信託商業銀行', tier: 'JCB 極緻卡', last4: '0000', color: 'bg-slate', hasEasyCard: false }
+        ],
+        logs: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+
+        const customActs = (parsed.activities || []).filter(a => a.isCustom);
+        customActs.forEach(a => {
+          a.hasAutoTopUp = true;
+          if (!a.taskLabel) a.taskLabel = '本月已完成消費／核銷';
+          if (!a.taskWarn) a.taskWarn = '⚠️ 記得本月完成達標任務';
+          if (!a.taskDoneBanner) a.taskDoneBanner = '✓ 本月已完成達標任務';
+          if (!a.taskDoneText) a.taskDoneText = '已達標';
+          if (!a.taskTodoText) a.taskTodoText = '未達標';
+        });
+
+        parsed.activities = [...JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES)), ...customActs];
+
+        (parsed.cards || []).forEach(c => {
+          if (typeof c.hasEasyCard !== 'boolean') c.hasEasyCard = true;
+        });
+
+        return parsed;
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function getFocusMonth() {
+      const now = new Date();
+      return now.getFullYear() === TARGET_YEAR ? now.getMonth() + 1 : 1;
+    }
+
+    function getCardLogs(cardId, actId) {
+      return (state.logs[cardId]?.[actId] || []).slice().sort((a, b) => a.month - b.month);
+    }
+
+    function getActivity(id) {
+      return state.activities.find(a => a.id === id) || state.activities[0];
+    }
+
+    function cardSupportsActivity(card, actId) {
+      if (!card) return true;
+      if (actId === 'easycard' && card.hasEasyCard === false) return false;
+      return true;
+    }
+
+    // ==================== REWARD CALCULATIONS ====================
+    function calcActivityRewardForCard(cardId, act) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!cardSupportsActivity(card, act.id)) {
+        return { earned: 0, pending: 0, count: 0 };
+      }
+      const logs = getCardLogs(cardId, act.id);
+      const unit = Number(act.rewardAmount) || 0;
+      const doneCount = logs.filter(l => l.topUpDone).length;
+      const pendingCount = logs.length - doneCount;
+      return { earned: doneCount * unit, pending: pendingCount * unit, count: logs.length };
+    }
+
+    function calcAllRewardsForCard(cardId) {
+      return state.activities.reduce((acc, act) => {
+        const r = calcActivityRewardForCard(cardId, act);
+        acc.earned += r.earned;
+        acc.pending += r.pending;
+        return acc;
+      }, { earned: 0, pending: 0 });
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      if (tab !== 'home' && isSortMode) toggleSortMode(false);
+      ['home', 'card-detail', 'overview', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+      });
+      ['home', 'overview', 'settings'].forEach(n => {
+        document.getElementById(`nav-${n}`).classList.toggle('active', n === tab);
+      });
+      renderAll();
+    }
+
+    function openCardDetail(cardId) {
+      if (isSortMode) return;
+      currentCardId = cardId;
+      const card = state.cards.find(c => c.id === cardId);
+      if (card && card.hasEasyCard === false && currentActivityId === 'easycard') {
+        const firstAllowed = state.activities.find(a => a.id !== 'easycard');
+        if (firstAllowed) currentActivityId = firstAllowed.id;
+      }
+      ['home', 'overview', 'settings'].forEach(v => document.getElementById(`view-${v}`).classList.add('hidden'));
+      document.getElementById('view-card-detail').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      renderCardDetail();
+    }
+
+    function goBackHome() {
+      switchTab('home');
+    }
+
+    // ==================== SORT MODE & DRAG-AND-DROP ====================
+    function toggleSortMode(forceVal) {
+      isSortMode = typeof forceVal === 'boolean' ? forceVal : !isSortMode;
+      const btn = document.getElementById('sortModeBtn');
+      btn.textContent = isSortMode ? '✓ 完成' : '⇅ 排序';
+      btn.classList.toggle('active', isSortMode);
+      document.getElementById('sortModeHint').classList.toggle('hidden', !isSortMode);
+      document.getElementById('homeCountdownBox').classList.toggle('hidden', isSortMode);
+      renderHome();
+    }
+
+    function moveCard(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= state.cards.length) return;
+      const [moved] = state.cards.splice(index, 1);
+      state.cards.splice(target, 0, moved);
+      saveState();
+      renderHome();
+    }
+
+    function reorderCards(fromIdx, toIdx) {
+      if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
+      const [moved] = state.cards.splice(fromIdx, 1);
+      state.cards.splice(toIdx, 0, moved);
+      saveState();
+      renderHome();
+    }
+
+    function onDragStart(e, idx) {
+      draggedIndex = idx;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    function onDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+    function onDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+    function onDrop(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      reorderCards(draggedIndex, targetIdx);
+      draggedIndex = null;
+    }
+    function onDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    let touchDragIdx = null;
+    function onTouchStartHandle(e, idx) {
+      touchDragIdx = idx;
+      const wrap = e.currentTarget.closest('.credit-card-wrap');
+      if (wrap) wrap.classList.add('dragging');
+    }
+    function onTouchMoveHandle(e) {
+      if (touchDragIdx === null) return;
+      e.preventDefault();
+      const touchY = e.touches[0].clientY;
+      const wraps = Array.from(document.querySelectorAll('#homeCardsContainer .credit-card-wrap'));
+      wraps.forEach(w => w.classList.remove('drag-over'));
+      for (let i = 0; i < wraps.length; i++) {
+        const rect = wraps[i].getBoundingClientRect();
+        if (touchY >= rect.top && touchY <= rect.bottom && i !== touchDragIdx) {
+          wraps[i].classList.add('drag-over');
+          break;
+        }
+      }
+    }
+    function onTouchEndHandle(e) {
+      if (touchDragIdx === null) return;
+      const touchY = e.changedTouches[0].clientY;
+      const wraps = Array.from(document.querySelectorAll('#homeCardsContainer .credit-card-wrap'));
+      let targetIdx = touchDragIdx;
+      for (let i = 0; i < wraps.length; i++) {
+        const rect = wraps[i].getBoundingClientRect();
+        if (touchY >= rect.top && touchY <= rect.bottom) {
+          targetIdx = i;
+          break;
+        }
+      }
+      const from = touchDragIdx;
+      touchDragIdx = null;
+      reorderCards(from, targetIdx);
+    }
+
+    // ==================== RENDER HOME (CARD-FIRST) ====================
+    function renderHome() {
+      const container = document.getElementById('homeCardsContainer');
+      if (!state.cards.length) {
+        container.innerHTML = `<div class="empty-state">尚未新增任何 JCB 卡片，請點擊右上角「＋ 新增」。</div>`;
+        return;
+      }
+
+      if (isSortMode) {
+        container.innerHTML = state.cards.map((card, idx) => `
+          <div class="credit-card-wrap" draggable="true"
+               ondragstart="onDragStart(event, ${idx})"
+               ondragover="onDragOver(event)"
+               ondragleave="onDragLeave(event)"
+               ondrop="onDrop(event, ${idx})"
+               ondragend="onDragEnd(event)">
+            <div class="sort-card-row">
+              <div class="drag-handle"
+                   ontouchstart="onTouchStartHandle(event, ${idx})"
+                   ontouchmove="onTouchMoveHandle(event)"
+                   ontouchend="onTouchEndHandle(event)">☰</div>
+              <div class="sort-color-bar ${card.color || 'bg-green'}"></div>
+              <div class="sort-info">
+                <div class="sort-name">${esc(card.name)}</div>
+                <div class="sort-sub">${esc(card.bank || 'JCB 信用卡')} · •••• ${esc(card.last4 || '0000')} ${card.hasEasyCard === false ? '· 無悠遊卡' : ''}</div>
+              </div>
+              <div class="sort-arrows">
+                <button class="arrow-btn" onclick="moveCard(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                <button class="arrow-btn" onclick="moveCard(${idx}, 1)" ${idx === state.cards.length - 1 ? 'disabled' : ''}>↓</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const easyAct = getActivity('easycard');
+      const limit = easyAct.annualLimit || 3;
+
+      container.innerHTML = state.cards.map(card => {
+        const hasEasy = card.hasEasyCard !== false;
+        const logs = hasEasy ? getCardLogs(card.id, easyAct.id) : [];
+        const count = logs.length;
+        const doneAll = hasEasy && count >= limit;
+        const totalReward = calcAllRewardsForCard(card.id).earned;
+
+        const bottomRightHtml = hasEasy
+          ? `<div class="cc-dots">${Array.from({ length: Math.min(limit, 6) }, (_, i) => `<span class="dot ${i < count ? 'filled' : ''}"></span>`).join('')} <span>${count}/${limit}</span></div>`
+          : `<span class="cc-no-easycard">無悠遊卡</span>`;
+
+        return `
+          <div class="credit-card-wrap">
+            <div class="credit-card ${card.color || 'bg-green'}" onclick="openCardDetail('${card.id}')">
+              <div class="cc-top">
+                <span class="cc-bank">${esc(card.bank || 'JCB 信用卡')}</span>
+                <span class="cc-badge ${doneAll ? '' : 'pending'}">
+                  ${doneAll ? '✓ 悠遊已完成' : `累計已賺 NT$${totalReward}`}
+                </span>
+              </div>
+              <div class="cc-name">${esc(card.name)}</div>
+              <div class="cc-tier">${esc(card.tier || 'JCB 晶緻卡')}</div>
+              <div class="cc-bottom">
+                <span class="cc-digits">•••• ${esc(card.last4 || '0000')}</span>
+                ${bottomRightHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== RENDER CARD DETAIL ====================
+    function renderActivityTabs(containerId, filterCard = null) {
+      const el = document.getElementById(containerId);
+      const visibleActs = state.activities.filter(act => cardSupportsActivity(filterCard, act.id));
+
+      el.innerHTML = visibleActs.map(act => `
+        <button class="tab-pill ${act.id === currentActivityId ? 'active' : ''}" onclick="selectActivity('${act.id}')">
+          <span>${act.icon || '✨'}</span>
+          <span>${esc(act.name)}</span>
+        </button>
+      `).join('') + `
+        <button class="tab-pill add-btn" onclick="openActivityModal()">＋ 自訂活動</button>
+      `;
+    }
+
+    function selectActivity(actId) {
+      currentActivityId = actId;
+      renderAll();
+    }
+
+    function renderCardDetail() {
+      const card = state.cards.find(c => c.id === currentCardId);
+      if (!card) return;
+
+      if (!cardSupportsActivity(card, currentActivityId)) {
+        const firstAllowed = state.activities.find(a => cardSupportsActivity(card, a.id));
+        if (firstAllowed) currentActivityId = firstAllowed.id;
+      }
+
+      const act = getActivity(currentActivityId);
+      const logs = getCardLogs(card.id, act.id);
+      const limit = act.annualLimit || 12;
+      const count = logs.length;
+      const focusMonth = getFocusMonth();
+      const focusLog = logs.find(l => l.month === focusMonth);
+      const actReward = calcActivityRewardForCard(card.id, act);
+
+      document.getElementById('detailHeaderTitle').textContent = card.name;
+      renderActivityTabs('detailActivityTabs', card);
+
+      const doneAll = count >= limit;
+      const dotsHtml = Array.from({ length: Math.min(limit, 6) }, (_, i) =>
+        `<span class="dot ${i < count ? 'filled' : ''}"></span>`
+      ).join('');
+
+      document.getElementById('detailCardBanner').innerHTML = `
+        <div class="credit-card ${card.color || 'bg-green'}" style="cursor:default; margin-bottom:16px;">
+          <div class="cc-top">
+            <span class="cc-bank">${esc(card.bank || 'JCB 信用卡')}</span>
+            <span class="cc-badge ${doneAll ? '' : 'pending'}">
+              ${doneAll ? '✓ 今年已完成' : `此活動已賺 NT$${actReward.earned}`}
+            </span>
+          </div>
+          <div class="cc-name">${esc(card.name)}</div>
+          <div class="cc-tier">${esc(card.tier || 'JCB 晶緻卡')}${card.hasEasyCard === false ? ' · 無悠遊卡' : ''}</div>
+          <div class="cc-bottom">
+            <span class="cc-digits">•••• ${esc(card.last4 || '0000')}</span>
+            <div class="cc-dots">${dotsHtml} <span>${count}/${limit}</span></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detailActIcon').textContent = act.icon || '✨';
+      document.getElementById('detailActName').textContent = act.name;
+      document.getElementById('detailActDesc').textContent = act.desc || '2027 JCB 專屬優惠活動';
+      document.getElementById('detailActSummary').textContent = doneAll
+        ? `✓ 今年 ${limit} 次登錄都已完成（已獲 NT$${actReward.earned}）`
+        : `2027 年已登錄 ${count} / ${limit} 次 · 已達標回饋 NT$${actReward.earned}`;
+
+      const btn = document.getElementById('toggleCurrentMonthBtn');
+      if (focusLog) {
+        btn.className = 'big-pill-btn logged';
+        btn.textContent = `✓ ${focusMonth}月已登錄`;
+        document.getElementById('quickActionHint').textContent =
+          `已記下 ${focusMonth} 月（${focusLog.day} 日時段）。如果是誤按，再按一次可以取消。`;
+      } else {
+        btn.className = 'big-pill-btn unlogged';
+        btn.textContent = `＋ 標記 ${focusMonth}月已登錄`;
+        document.getElementById('quickActionHint').textContent =
+          `尚未登錄 ${TARGET_YEAR} 年 ${focusMonth} 月，完成官網登錄後點此記錄。`;
+      }
+
+      document.getElementById('detailOfficialLink').href = act.url || JCB_2027_URL;
+
+      document.getElementById('taskSwitchLabel').textContent = act.taskLabel || '本月已完成達標任務';
+      document.getElementById('activityFinePrint').textContent = act.finePrint || '實際規則以 2027 JCB 官方公告為準。';
+
+      const toggle = document.getElementById('currentMonthTopUpToggle');
+      const warnLine = document.getElementById('topUpWarnLine');
+      toggle.checked = Boolean(focusLog?.topUpDone);
+      toggle.disabled = !focusLog;
+
+      if (!focusLog) {
+        warnLine.className = 'warn-line';
+        warnLine.textContent = '請先標記本月已登錄，再記錄是否已完成達標任務';
+      } else if (focusLog.topUpDone) {
+        warnLine.className = 'warn-line done';
+        warnLine.textContent = act.taskDoneBanner || '✓ 本月已完成達標任務';
+      } else {
+        warnLine.className = 'warn-line';
+        warnLine.textContent = act.taskWarn || '⚠️ 記得本月完成達標任務';
+      }
+
+      const calEl = document.getElementById('calendarGrid');
+      calEl.innerHTML = Array.from({ length: 12 }, (_, idx) => {
+        const m = idx + 1;
+        const log = logs.find(l => l.month === m);
+        const isFocus = m === focusMonth;
+        let subHtml = '';
+        if (log) {
+          const dollarBadge = `<span class="dollar-tag ${log.topUpDone ? '' : 'unpaid'}">$</span>`;
+          subHtml = `<div class="cal-sub"><span>${log.day}日</span>${dollarBadge}</div>`;
+        }
+        return `
+          <div class="cal-cell ${log ? 'logged' : ''} ${isFocus ? 'current-focus' : ''}" onclick="openMonthModal(${m})">
+            <div class="cal-month">${m}月</div>
+            ${subHtml}
+          </div>
+        `;
+      }).join('');
+
+      const histEl = document.getElementById('historyList');
+      if (!logs.length) {
+        histEl.innerHTML = `<div class="empty-state" style="padding:12px;">尚無 2027 年登錄紀錄，點擊上方月份即可記錄。</div>`;
+      } else {
+        const doneTxt = act.taskDoneText || '已達標';
+        const todoTxt = act.taskTodoText || '未達標';
+        histEl.innerHTML = logs.map(log => `
+          <div class="history-item">
+            <div onclick="openMonthModal(${log.month})" style="cursor:pointer;">
+              <div class="h-date">${TARGET_YEAR} 年 ${log.month} 月 ${log.day} 日</div>
+              <div class="h-slot">${log.day} 日時段</div>
+            </div>
+            <div class="h-right" onclick="toggleHistoryTopUp(${log.month})">
+              <div class="h-time">${esc(log.time || '09:00')}</div>
+              <div class="h-status ${log.topUpDone ? 'done' : 'todo'}">
+                ${log.topUpDone ? `✓ ${doneTxt}` : `○ ${todoTxt}`}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== LOG ACTIONS ====================
+    function ensureLogBucket(cardId, actId) {
+      if (!state.logs[cardId]) state.logs[cardId] = {};
+      if (!state.logs[cardId][actId]) state.logs[cardId][actId] = [];
+      return state.logs[cardId][actId];
+    }
+
+    function quickToggleCurrentMonth() {
+      const m = getFocusMonth();
+      const act = getActivity(currentActivityId);
+      const list = ensureLogBucket(currentCardId, act.id);
+      const idx = list.findIndex(l => l.month === m);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push({ month: m, day: act.day || 1, time: `${pad(act.hour || 9)}:${pad(act.minute || 0)}`, topUpDone: false });
+      }
+      saveState();
+      renderCardDetail();
+    }
+
+    function toggleCurrentMonthTopUp(checked) {
+      const m = getFocusMonth();
+      const list = ensureLogBucket(currentCardId, currentActivityId);
+      const log = list.find(l => l.month === m);
+      if (log) {
+        log.topUpDone = checked;
+        saveState();
+        renderCardDetail();
+      }
+    }
+
+    function toggleHistoryTopUp(month) {
+      const act = getActivity(currentActivityId);
+      const list = ensureLogBucket(currentCardId, act.id);
+      const log = list.find(l => l.month === month);
+      if (log) {
+        log.topUpDone = !log.topUpDone;
+        saveState();
+        renderCardDetail();
+      }
+    }
+
+    function openMonthModal(month) {
+      editingMonthNum = month;
+      const act = getActivity(currentActivityId);
+      const list = ensureLogBucket(currentCardId, act.id);
+      const existing = list.find(l => l.month === month);
+
+      document.getElementById('monthModalTitle').textContent = `${TARGET_YEAR} 年 ${month} 月登錄`;
+      document.getElementById('logDaySelect').value = existing ? String(existing.day) : String(act.day || 1);
+      document.getElementById('logTimeInput').value = existing ? existing.time : `${pad(act.hour || 9)}:${pad(act.minute || 0)}`;
+      document.getElementById('modalTaskLabel').textContent = act.taskLabel || '已完成本月達標任務';
+      document.getElementById('logTopUpCheck').checked = existing ? Boolean(existing.topUpDone) : false;
+      document.getElementById('deleteLogBtn').classList.toggle('hidden', !existing);
+      document.getElementById('monthModal').classList.remove('hidden');
+    }
+
+    function closeMonthModal() {
+      document.getElementById('monthModal').classList.add('hidden');
+    }
+
+    function saveMonthLog() {
+      const list = ensureLogBucket(currentCardId, currentActivityId);
+      const day = Number(document.getElementById('logDaySelect').value) || 1;
+      const time = document.getElementById('logTimeInput').value || '09:00';
+      const topUpDone = document.getElementById('logTopUpCheck').checked;
+
+      const idx = list.findIndex(l => l.month === editingMonthNum);
+      if (idx >= 0) {
+        list[idx] = { month: editingMonthNum, day, time, topUpDone };
+      } else {
+        list.push({ month: editingMonthNum, day, time, topUpDone });
+      }
+      saveState();
+      closeMonthModal();
+      renderCardDetail();
+    }
+
+    function deleteMonthLog() {
+      const list = ensureLogBucket(currentCardId, currentActivityId);
+      const idx = list.findIndex(l => l.month === editingMonthNum);
+      if (idx >= 0) list.splice(idx, 1);
+      saveState();
+      closeMonthModal();
+      renderCardDetail();
+    }
+
+    // ==================== CARD MODAL & PRESETS ====================
+    function renderPresetList() {
+      const q = (document.getElementById('presetSearchInput').value || '').trim().toLowerCase();
+      const container = document.getElementById('presetCardList');
+
+      const filtered = PRESET_CARDS.map((p, idx) => ({ ...p, idx })).filter(p => {
+        if (!q) return true;
+        const easyTxt = p.hasEasyCard ? '有悠遊卡 悠遊聯名卡' : '無悠遊卡';
+        return `${p.bank} ${p.alias || ''} ${p.name} ${p.tier} ${easyTxt}`.toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div style="text-align:center; padding:12px; font-size:12px; color:var(--text-sub);">找不到符合的預設卡，請直接在下方手動輸入。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => `
+        <button type="button" class="preset-item ${p.idx === selectedPresetIndex ? 'selected' : ''}" onclick="applyPresetCard(${p.idx})">
+          <div>
+            <div class="preset-name">${esc(p.name)}</div>
+            <div class="preset-meta">${esc(p.bank)} · ${esc(p.tier)}</div>
+          </div>
+          <span class="preset-badge ${p.hasEasyCard ? 'easy' : 'no-easy'}">
+            ${p.hasEasyCard ? '有悠遊卡' : '無悠遊卡'}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function applyPresetCard(idx) {
+      const p = PRESET_CARDS[idx];
+      if (!p) return;
+      selectedPresetIndex = idx;
+      document.getElementById('cardName').value = p.name;
+      document.getElementById('cardBank').value = p.bank;
+      document.getElementById('cardTier').value = p.tier;
+      document.getElementById('cardHasEasyCard').checked = p.hasEasyCard;
+      pickColor(p.color || 'bg-green');
+      renderPresetList();
+      document.getElementById('cardLast4').focus();
+    }
+
+    function openCardModal(cardId = null) {
+      const card = cardId ? state.cards.find(c => c.id === cardId) : null;
+      selectedPresetIndex = -1;
+      document.getElementById('cardModalTitle').textContent = card ? '編輯卡片' : '新增卡片';
+      document.getElementById('editCardId').value = card ? card.id : '';
+      document.getElementById('presetPickerSection').classList.toggle('hidden', Boolean(card));
+      if (!card) {
+        document.getElementById('presetSearchInput').value = '';
+        renderPresetList();
+      }
+      document.getElementById('cardName').value = card ? card.name : '';
+      document.getElementById('cardBank').value = card ? card.bank : '';
+      document.getElementById('cardTier').value = card ? card.tier : 'JCB 晶緻卡';
+      document.getElementById('cardLast4').value = card ? card.last4 : '';
+      document.getElementById('cardHasEasyCard').checked = card ? card.hasEasyCard !== false : true;
+      pickColor(card ? card.color : 'bg-green');
+      document.getElementById('deleteCardBtn').classList.toggle('hidden', !card);
+      document.getElementById('cardModal').classList.remove('hidden');
+    }
+
+    function closeCardModal() {
+      document.getElementById('cardModal').classList.add('hidden');
+    }
+
+    function pickColor(cls) {
+      selectedCardColor = cls;
+      document.querySelectorAll('.color-dot').forEach(el => {
+        el.classList.toggle('selected', el.dataset.color === cls);
+      });
+    }
+
+    function saveCard() {
+      const id = document.getElementById('editCardId').value;
+      const name = document.getElementById('cardName').value.trim();
+      const bank = document.getElementById('cardBank').value.trim();
+      const tier = document.getElementById('cardTier').value.trim() || 'JCB 晶緻卡';
+      const last4 = document.getElementById('cardLast4').value.trim();
+      const hasEasyCard = document.getElementById('cardHasEasyCard').checked;
+      if (!name) { alert('請輸入卡片名稱'); return; }
+
+      if (id) {
+        const card = state.cards.find(c => c.id === id);
+        if (card) Object.assign(card, { name, bank, tier, last4, color: selectedCardColor, hasEasyCard });
+      } else {
+        state.cards.push({ id: 'c_' + Date.now(), name, bank, tier, last4, color: selectedCardColor, hasEasyCard });
+      }
+      saveState();
+      closeCardModal();
+      renderAll();
+    }
+
+    function deleteCurrentCard() {
+      const id = document.getElementById('editCardId').value;
+      if (!confirm('確定要刪除這張卡片與它的所有紀錄嗎？')) return;
+      state.cards = state.cards.filter(c => c.id !== id);
+      delete state.logs[id];
+      saveState();
+      closeCardModal();
+      switchTab('home');
+    }
+
+    // ==================== CUSTOM ACTIVITY MODAL ====================
+    function openActivityModal() {
+      document.getElementById('actName').value = '';
+      document.getElementById('actDesc').value = '';
+      document.getElementById('actTaskLabel').value = '本月已完成消費／核銷';
+      document.getElementById('actLimit').value = '12';
+      document.getElementById('actReward').value = '50';
+      document.getElementById('actTime').value = '10:00';
+      document.getElementById('actUrl').value = JCB_2027_URL;
+      document.getElementById('activityModal').classList.remove('hidden');
+    }
+
+    function closeActivityModal() {
+      document.getElementById('activityModal').classList.add('hidden');
+    }
+
+    function saveCustomActivity() {
+      const name = document.getElementById('actName').value.trim();
+      if (!name) { alert('請輸入活動名稱'); return; }
+      const [h, m] = (document.getElementById('actTime').value || '10:00').split(':');
+      const taskLabel = document.getElementById('actTaskLabel').value.trim() || '本月已完成消費／核銷';
+      const newAct = {
+        id: 'custom_' + Date.now(),
+        name,
+        icon: '✨',
+        desc: document.getElementById('actDesc').value.trim() || '2027 自訂優惠活動',
+        day: 1,
+        hour: Number(h) || 10,
+        minute: Number(m) || 0,
+        annualLimit: Number(document.getElementById('actLimit').value) || 12,
+        rewardAmount: Number(document.getElementById('actReward').value) || 0,
+        hasAutoTopUp: true,
+        taskLabel,
+        taskWarn: '⚠️ 記得本月完成達標任務',
+        taskDoneBanner: '✓ 本月已完成達標任務',
+        taskDoneText: '已達標',
+        taskTodoText: '未達標',
+        finePrint: '自訂活動規則以官方公告為準。',
+        url: document.getElementById('actUrl').value.trim() || JCB_2027_URL,
+        isCustom: true
+      };
+      state.activities.push(newAct);
+      currentActivityId = newAct.id;
+      saveState();
+      closeActivityModal();
+      renderAll();
+    }
+
+    function deleteActivity(id) {
+      if (!confirm('確定要刪除此自訂活動嗎？')) return;
+      state.activities = state.activities.filter(a => a.id !== id);
+      if (currentActivityId === id) currentActivityId = state.activities[0].id;
+      saveState();
+      renderAll();
+    }
+
+    // ==================== OVERVIEW & REWARD STATS ====================
+    function renderOverview() {
+      renderActivityTabs('overviewActivityTabs', null);
+      const act = getActivity(currentActivityId);
+
+      let grandEarned = 0;
+      let grandPending = 0;
+      let actTotalEarned = 0;
+
+      state.cards.forEach(card => {
+        const allR = calcAllRewardsForCard(card.id);
+        grandEarned += allR.earned;
+        grandPending += allR.pending;
+        actTotalEarned += calcActivityRewardForCard(card.id, act).earned;
+      });
+
+      document.getElementById('grandTotalEarned').textContent = `NT$ ${grandEarned.toLocaleString()}`;
+      document.getElementById('grandTotalPending').textContent = `NT$ ${grandPending.toLocaleString()}`;
+      document.getElementById('currentActEarned').textContent = `NT$ ${actTotalEarned.toLocaleString()}`;
+
+      const listEl = document.getElementById('overviewList');
+      if (!state.cards.length) {
+        listEl.innerHTML = `<div class="empty-state">尚無卡片</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.cards.map(card => {
+        const supported = cardSupportsActivity(card, act.id);
+        const actR = calcActivityRewardForCard(card.id, act);
+        const allR = calcAllRewardsForCard(card.id);
+        const pct = Math.min(100, Math.round((actR.count / (act.annualLimit || 1)) * 100));
+
+        return `
+          <div class="white-box" style="cursor:pointer; ${supported ? '' : 'opacity:0.72;'}" onclick="openCardDetail('${card.id}')">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div style="font-size:15px; font-weight:700;">${esc(card.name)}</div>
+                <div style="font-size:12px; color:var(--text-sub); margin-top:3px;">
+                  ${supported
+                    ? `${esc(act.name)}：${actR.count}/${act.annualLimit} 次（已賺 NT$${actR.earned}${actR.pending > 0 ? ` · 待達標 NT$${actR.pending}` : ''}）`
+                    : `此卡無悠遊卡功能（不適用悠遊自動加值）`
+                  }
+                </div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-size:11px; color:var(--text-sub);">全活動總計</div>
+                <div style="font-size:16px; font-weight:800; color:var(--green-dark);">NT$ ${allR.earned.toLocaleString()}</div>
+              </div>
+            </div>
+            ${supported ? `
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      const el = document.getElementById('settingsActivityList');
+      el.innerHTML = state.activities.map(act => `
+        <div class="history-item">
+          <div>
+            <div class="h-date" style="font-size:14px;">${act.icon || '✨'} ${esc(act.name)}</div>
+            <div class="h-slot">年度上限 ${act.annualLimit} 次 · 單次回饋 NT$${act.rewardAmount || 0}</div>
+          </div>
+          ${act.isCustom
+            ? `<button class="text-btn" style="color:var(--danger);" onclick="deleteActivity('${act.id}')">刪除</button>`
+            : `<span class="h-slot">內建</span>`
+          }
+        </div>
+      `).join('');
+    }
+
+    // ==================== COUNTDOWN (1/11/21 WAVES) & EXPORT ====================
+    function getNextWaveDate(hour = 9, minute = 0) {
+      const now = new Date();
+      const base = now.getFullYear() < TARGET_YEAR ? new Date(TARGET_YEAR, 0, 1, 0, 0, 0) : now;
+      const waves = [1, 11, 21];
+      for (const d of waves) {
+        const candidate = new Date(base.getFullYear(), base.getMonth(), d, hour, minute, 0);
+        if (candidate > base) return candidate;
+      }
+      return new Date(base.getFullYear(), base.getMonth() + 1, 1, hour, minute, 0);
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const target = getNextWaveDate(9, 0);
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      const el = document.getElementById('homeCountdown');
+      if (el) el.textContent = `${d}天 ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function exportICS() {
+      const act = getActivity(currentActivityId);
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//2027 JCB Tracker//ZH',
+        'BEGIN:VEVENT',
+        `DTSTART;TZID=Asia/Taipei:${TARGET_YEAR}0101T${pad(act.hour || 9)}${pad(act.minute || 0)}00`,
+        `DTEND;TZID=Asia/Taipei:${TARGET_YEAR}0101T${pad(act.hour || 9)}${pad((act.minute || 0) + 15)}00`,
+        `RRULE:FREQ=MONTHLY;BYMONTHDAY=1,11,21;UNTIL=${TARGET_YEAR}1231T235959Z`,
+        `SUMMARY:2027 JCB 登錄提醒：${act.name}`,
+        `DESCRIPTION:前往登錄：${act.url}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT5M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:5分鐘後開放登錄 ${act.name}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `2027_JCB_${act.name}.ics`;
+      a.click();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `jcb_2027_backup.json`;
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.cards && parsed.logs) {
+            (parsed.cards || []).forEach(c => {
+              if (typeof c.hasEasyCard !== 'boolean') c.hasEasyCard = true;
+            });
+            state = parsed;
+            saveState();
+            renderAll();
+            alert('備份還原成功！');
+          }
+        } catch { alert('檔案格式錯誤'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm('確定要重置所有資料嗎？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      currentCardId = state.cards[0]?.id || null;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHome();
+      if (!document.getElementById('view-card-detail').classList.contains('hidden')) {
+        renderCardDetail();
+      }
+      renderOverview();
+      renderSettings();
+      updateCountdown();
+    }
+
+    renderAll();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
