@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.jpeg" />
   <meta name="apple-mobile-web-app-title" content="2027 JCB助手" />
   <meta name="theme-color" content="#f2f4f7" />
   <title>2027 JCB 登錄助手</title>
@@ -912,7 +911,7 @@
 
       <div class="form-group">
         <label>卡片名稱</label>
-        <input type="text" id="cardName" class="form-input" placeholder="例：國泰世華 CUBE 悠遊聯名卡" />
+        <input type="text" id="cardName" class="form-input" placeholder="例：國泰世華 CUBE 卡" />
       </div>
       <div class="form-group">
         <label>發卡銀行</label>
@@ -1038,15 +1037,13 @@
   <script>
     const TARGET_YEAR = 2027;
     const JCB_2027_URL = 'https://www.specialoffers.jcb/zh-tw/services/other/cardoffers27/';
-    const STORAGE_KEY = 'jcb_2027_card_first_v3';
+    const STORAGE_KEY = 'jcb_2027_card_first_v4';
 
-    // 完整 JCB 信用卡預設清單（個人補充 2 張 + 圖片整理 32 張 = 34 張）
+    // 完整 JCB 信用卡預設清單（共 34 張）
     const PRESET_CARDS = [
-      // 使用者補充的 2 張卡片（置頂方便選取）
       { bank: '台新國際商業銀行', alias: '台新', name: '台新 Richart 卡（JCB 悠遊）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
       { bank: '中國信託商業銀行', alias: '中信', name: '中信 LINE Pay 信用卡（JCB 極緻）', tier: 'JCB 極緻卡', hasEasyCard: false, color: 'bg-slate' },
 
-      // 圖片一覽表（32 張 JCB 悠遊卡）
       { bank: '遠東國際商業銀行', alias: '遠銀', name: '遠銀快樂信用卡（悠遊）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
       { bank: '遠東國際商業銀行', alias: '遠銀', name: '遠銀 C\'est Moi 旅遊悠遊卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
 
@@ -1064,7 +1061,7 @@
       { bank: '中國信託商業銀行', alias: '中信', name: '中信秀泰聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
       { bank: '中國信託商業銀行', alias: '中信', name: '中信勤美天地聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
 
-      { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦吉鶴悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-purple' },
+      { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦吉鶴悠遊晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
       { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦全國加油聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
       { bank: '聯邦商業銀行', alias: '聯邦', name: '聯邦微風悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
 
@@ -1075,7 +1072,7 @@
 
       { bank: '新光商業銀行', alias: '新光', name: '新光悠遊聯名晶緻卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-amber' },
 
-      { bank: '玉山商業銀行', alias: '玉山', name: '玉山熊本熊卡（雙幣卡版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-slate' },
+      { bank: '玉山商業銀行', alias: '玉山', name: '玉山熊本熊卡（雙幣卡版）', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
       { bank: '玉山商業銀行', alias: '玉山', name: '玉山麗寶悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-blue' },
       { bank: '玉山商業銀行', alias: '玉山', name: '玉山中友百貨悠遊聯名卡', tier: 'JCB 晶緻卡', hasEasyCard: true, color: 'bg-green' },
 
@@ -1265,13 +1262,18 @@
     let isSortMode = false;
     let draggedIndex = null;
 
+    // 專屬 7 張預設卡片
     function getDefaultState() {
       return {
         activities: JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES)),
         cards: [
           { id: 'c1', name: '國泰世華 CUBE 卡', bank: '國泰世華商業銀行', tier: 'JCB 晶緻卡', last4: '9280', color: 'bg-green', hasEasyCard: true },
           { id: 'c2', name: '台新 Richart 卡（JCB 悠遊）', bank: '台新國際商業銀行', tier: 'JCB 晶緻卡', last4: '0000', color: 'bg-amber', hasEasyCard: true },
-          { id: 'c3', name: '中信 LINE Pay 信用卡（JCB 極緻）', bank: '中國信託商業銀行', tier: 'JCB 極緻卡', last4: '0000', color: 'bg-slate', hasEasyCard: false }
+          { id: 'c3', name: '中信 LINE Pay 信用卡（JCB 極緻）', bank: '中國信託商業銀行', tier: 'JCB 極緻卡', last4: '7036', color: 'bg-slate', hasEasyCard: false },
+          { id: 'c4', name: '聯邦吉鶴悠遊晶緻卡', bank: '聯邦商業銀行', tier: 'JCB 晶緻卡', last4: '3309', color: 'bg-blue', hasEasyCard: true },
+          { id: 'c5', name: '玉山熊本熊卡（雙幣卡版）', bank: '玉山商業銀行', tier: 'JCB 晶緻卡', last4: '1732', color: 'bg-blue', hasEasyCard: true },
+          { id: 'c6', name: '永豐三井 Outlet 聯名卡', bank: '永豐商業銀行', tier: 'JCB 晶緻卡', last4: '6507', color: 'bg-amber', hasEasyCard: true },
+          { id: 'c7', name: '中信秀泰聯名卡', bank: '中國信託商業銀行', tier: 'JCB 晶緻卡', last4: '3277', color: 'bg-purple', hasEasyCard: true }
         ],
         logs: {}
       };
